@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSIDIAN — Player Hub &amp; Sign In</title>
+  <meta name="description" content="Sign in to OBSIDIAN — a dark-first competitive gaming hub built for squads, ranked ladders, and unified player identity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/css/auth.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers: Dull Obsidian Base + Clear Mouse-Slide Reveal -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop-layer backdrop-dull" id="backdropDull"></div>
+    <div class="backdrop-layer backdrop-clear" id="backdropClear"></div>
+    <canvas class="backdrop-particles" id="particlesCanvas"></canvas>
+    <div class="backdrop-scrim"></div>
+    <div class="backdrop-ring" id="cursorRing"></div>
+    <div class="backdrop-grain"></div>
+  </div>
+
+  <!-- Minimal Top Navigation -->
+  <header class="topbar">
+    <a href="#top" class="brand" aria-label="OBSIDIAN Home">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="shardMain" x1="18" y1="2" x2="18" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F5F6FA" />
+            <stop offset="48%" stop-color="#9B87F5" />
+            <stop offset="100%" stop-color="#221D3D" />
+          </linearGradient>
+          <linearGradient id="shardSide" x1="6" y1="10" x2="30" y2="28" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#0A0A0F" stop-opacity="0.85" />
+          </linearGradient>
+        </defs>
+        <path d="M18 2.5L30.5 11.5L26 30.5L18 34L10 30.5L5.5 11.5L18 2.5Z" fill="#0B0B11" stroke="url(#shardMain)" stroke-width="1.35" />
+        <path d="M18 2.5L23.5 14L18 34L12.5 14L18 2.5Z" fill="url(#shardMain)" fill-opacity="0.28" />
+        <path d="M5.5 11.5L18 17.5L30.5 11.5" stroke="url(#shardSide)" stroke-width="1" />
+        <path d="M18 17.5V34" stroke="#E8EAF2" stroke-opacity="0.35" stroke-width="1" />
+      </svg>
+      <span class="brand-name">OBSIDIAN</span>
+    </a>
+
+    <nav class="topnav" aria-label="Primary navigation">
+      <a href="#top" class="nav-link">Sign In</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="game.html" class="nav-link">Arcade</a>
+      <div class="server-pill" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">Online</span>
+        <span class="status-divider" aria-hidden="true"></span>
+        <span class="status-count" id="onlineCount">14,820</span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Stage (Full Viewport Hero + Auth) -->
+  <main id="top" class="stage">
+    <!-- Atmospheric Hero Column -->
+    <section class="hero-copy" aria-label="Platform Overview">
+      <div class="season-tag">
+        <span class="season-dot" aria-hidden="true"></span>
+        <span>SEASON 04 &middot; ECLIPSE</span>
+      </div>
+
+      <h1 class="hero-title">
+        Forged in shadow.<br />
+        <span>Built to win.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        One identity across every lobby, tournament bracket, and squad voice channel. Move your cursor to unveil the obsidian vault.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#about" class="hero-scroll-link">
+          <span>What is Obsidian?</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 4.5v11m0 0-4.2-4.2M10 15.5l4.2-4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="hero-metrics" aria-label="Platform stats">
+        <div class="metric">
+          <span class="metric-value">128<span class="metric-accent">+</span></span>
+          <span class="metric-label">Supported Titles</span>
+        </div>
+        <div class="metric-sep" aria-hidden="true"></div>
+        <div class="metric">
+          <span class="metric-value">12<span class="metric-unit">ms</span></span>
+          <span class="metric-label">Avg Region Ping</span>
+        </div>
+        <div class="metric-sep" aria-hidden="true"></div>
+        <div class="metric">
+          <span class="metric-value">24/7</span>
+          <span class="metric-label">Ranked Ladders</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Obsidian Glass Auth Card -->
+    <section class="auth-shell" aria-label="Account Access">
+      <div class="card-halo" aria-hidden="true"></div>
+
+      <div class="auth-card" id="authCard">
+        <!-- Segmented Mode Switch -->
+        <div class="mode-switch" role="tablist" aria-label="Authentication mode" id="modeSwitch">
+          <div class="mode-indicator" id="modeIndicator" aria-hidden="true"></div>
+          <button
+            type="button"
+            role="tab"
+            id="tabLogin"
+            class="mode-btn active"
+            aria-selected="true"
+            aria-controls="panelLogin"
+            data-mode="login"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabSignup"
+            class="mode-btn"
+            aria-selected="false"
+            aria-controls="panelSignup"
+            data-mode="signup"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <!-- Card Header -->
+        <div class="card-header" id="cardHeader">
+          <h2 class="card-title" id="cardTitle">Welcome back, player.</h2>
+          <p class="card-subtitle" id="cardSubtitle">Enter your credentials to sync your loadouts and squad.</p>
+        </div>
+
+        <!-- Inline Form Status Banner -->
+        <div class="form-banner" id="formBanner" role="alert" hidden></div>
+
+        <!-- SIGN IN PANEL -->
+        <form class="auth-form active" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin" novalidate>
+          <div class="field">
+            <label for="loginIdentifier" class="field-label">Email or Gamer Tag</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.4" />
+                <path d="M3.5 16.5c.8-2.8 3.3-4.5 6.5-4.5s5.7 1.7 6.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <input
+                id="loginIdentifier"
+                name="identifier"
+                type="text"
+                class="input"
+                placeholder="shadow@obsidian.gg"
+                autocomplete="username"
+                required
+              />
+            </div>
+            <span class="field-error" id="loginIdentifierError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="loginPassword" class="field-label">Password</label>
+              <button type="button" class="text-link" id="forgotBtn">Forgot password?</button>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3.5" y="9" width="13" height="8" rx="2.2" stroke="currentColor" stroke-width="1.4" />
+                <path d="M6.7 9V6.5a3.3 3.3 0 0 1 6.6 0V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                class="input input-has-action"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="eye-btn" data-toggle-password="loginPassword" aria-label="Show password">
+                <svg class="eye-open" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2.2 10S5 4.8 10 4.8 17.8 10 17.8 10 15 15.2 10 15.2 2.2 10 2.2 10Z" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="10" cy="10" r="2.3" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 3l14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  <path d="M8.1 5.1A7.6 7.6 0 0 1 10 4.8c5 0 7.8 5.2 7.8 5.2a13.4 13.4 0 0 1-2.5 3.1M5.1 7.2A13.1 13.1 0 0 0 2.2 10S5 15.2 10 15.2c1.1 0 2.1-.2 3-.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <span class="field-error" id="loginPasswordError" aria-live="polite"></span>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberMe" class="checkbox-input" />
+              <span class="checkbox-box" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none">
+                  <path d="M2.4 6.2L4.9 8.7L9.6 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>Keep me signed in</span>
+            </label>
+
+            <button type="button" class="demo-chip" id="fillDemoBtn" title="Fill seeded demo account credentials">
+              Demo login
+            </button>
+          </div>
+
+          <button type="submit" class="btn-primary" id="loginSubmit">
+            <span class="btn-label">Sign In to Arena</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10h11m-4.2-4.2L15.5 10l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <!-- SIGN UP PANEL -->
+        <form class="auth-form" id="panelSignup" role="tabpanel" aria-labelledby="tabSignup" novalidate>
+          <div class="field">
+            <label for="signupTag" class="field-label">Gamer Tag</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 7.5h11M4.5 12.5h11M8.2 3.5L6.5 16.5M13.5 3.5l-1.7 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <input
+                id="signupTag"
+                name="gamertag"
+                type="text"
+                class="input"
+                placeholder="VortexZero"
+                maxlength="20"
+                autocomplete="nickname"
+                required
+              />
+            </div>
+            <span class="field-error" id="signupTagError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="signupEmail" class="field-label">Email Address</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="2.8" y="4.5" width="14.4" height="11" rx="2.2" stroke="currentColor" stroke-width="1.4" />
+                <path d="M3.6 6.2L10 10.8l6.4-4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <input
+                id="signupEmail"
+                name="email"
+                type="email"
+                class="input"
+                placeholder="you@domain.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <span class="field-error" id="signupEmailError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="signupPassword" class="field-label">Create Password</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3.5" y="9" width="13" height="8" rx="2.2" stroke="currentColor" stroke-width="1.4" />
+                <path d="M6.7 9V6.5a3.3 3.3 0 0 1 6.6 0V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <input
+                id="signupPassword"
+                name="newPassword"
+                type="password"
+                class="input input-has-action"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="eye-btn" data-toggle-password="signupPassword" aria-label="Show password">
+                <svg class="eye-open" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2.2 10S5 4.8 10 4.8 17.8 10 17.8 10 15 15.2 10 15.2 2.2 10 2.2 10Z" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="10" cy="10" r="2.3" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 3l14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  <path d="M8.1 5.1A7.6 7.6 0 0 1 10 4.8c5 0 7.8 5.2 7.8 5.2a13.4 13.4 0 0 1-2.5 3.1M5.1 7.2A13.1 13.1 0 0 0 2.2 10S5 15.2 10 15.2c1.1 0 2.1-.2 3-.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="strength-bar" aria-hidden="true">
+              <span class="strength-seg"></span>
+              <span class="strength-seg"></span>
+              <span class="strength-seg"></span>
+              <span class="strength-seg"></span>
+              <span class="strength-label" id="strengthLabel"></span>
+            </div>
+            <span class="field-error" id="signupPasswordError" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn-primary" id="signupSubmit">
+            <span class="btn-label">Claim Player ID</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10h11m-4.2-4.2L15.5 10l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <!-- FORGOT PASSWORD STEP 1: Request Code -->
+        <form class="auth-form" id="panelReset" aria-label="Reset password" novalidate>
+          <div class="field">
+            <label for="resetEmail" class="field-label">Account Email</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="2.8" y="4.5" width="14.4" height="11" rx="2.2" stroke="currentColor" stroke-width="1.4" />
+                <path d="M3.6 6.2L10 10.8l6.4-4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <input
+                id="resetEmail"
+                name="resetEmail"
+                type="email"
+                class="input"
+                placeholder="shadow@obsidian.gg"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <span class="field-error" id="resetEmailError" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn-primary" id="resetSubmit">
+            <span class="btn-label">Send Reset Link</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10h11m-4.2-4.2L15.5 10l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="btn-ghost" id="backToLoginBtn">
+            &larr; Back to sign in
+          </button>
+        </form>
+
+        <!-- Social Gaming Sign-In -->
+        <div class="sso-section" id="ssoSection">
+          <div class="divider">
+            <span>or continue with</span>
+          </div>
+
+          <div class="sso-grid">
+            <button type="button" class="sso-btn sso-btn-full" data-provider="Google" aria-label="Continue with Google">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.8 12.23c0-.72-.06-1.41-.18-2.07H12v3.92h5.5a4.7 4.7 0 0 1-2.04 3.09v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.5Z" />
+                <path d="M12 22c2.76 0 5.08-.91 6.77-2.47l-3.3-2.56c-.92.62-2.1.99-3.47.99-2.67 0-4.93-1.8-5.74-4.22H2.85v2.64A10 10 0 0 0 12 22Z" />
+                <path d="M6.26 13.74A5.97 5.97 0 0 1 5.95 12c0-.61.11-1.2.31-1.74V7.62H2.85A10 10 0 0 0 2 12c0 1.61.39 3.14 1.07 4.38l3.19-2.64Z" />
+                <path d="M12 6.04c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.07 2.99 14.76 2 12 2a10 10 0 0 0-9.15 5.62l3.41 2.64C7.07 7.84 9.33 6.04 12 6.04Z" />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Footer Note -->
+        <p class="card-foot">
+          Powered by Firebase Auth &middot;
+          <button type="button" class="foot-link" data-modal="termsModal">Terms</button> &amp;
+          <button type="button" class="foot-link" data-modal="privacyModal">Privacy</button>
+        </p>
+
+        <!-- Post-Login Authenticated View -->
+        <div class="welcome-state" id="welcomeState" aria-live="polite" hidden>
+          <div class="welcome-avatar" id="welcomeAvatar" aria-hidden="true">O</div>
+          <div class="welcome-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="welcomeProviderBadge">Session Active</span>
+          </div>
+          <h2 class="welcome-title" id="welcomeTitle">Welcome, Player</h2>
+          <p class="welcome-sub" id="welcomeSub">Synced with Obsidian Edge &middot; EU-Central</p>
+
+          <div class="welcome-stats">
+            <div class="w-stat">
+              <span class="w-label">Rank</span>
+              <span class="w-value" id="welcomeRank">Obsidian II</span>
+            </div>
+            <div class="w-stat">
+              <span class="w-label">Level</span>
+              <span class="w-value" id="welcomeLevel">42</span>
+            </div>
+            <div class="w-stat">
+              <span class="w-label">Region</span>
+              <span class="w-value">11ms</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="enterLobbyBtn">
+            <span class="btn-label">Enter Gaming Hub</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10h11m-4.2-4.2L15.5 10l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button type="button" class="btn-ghost" id="signOutBtn">Sign out</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- About Section -->
+  <section id="about" class="about-section" aria-labelledby="aboutTitle">
+    <div class="about-inner">
+      <div class="about-head">
+        <span class="about-kicker">ABOUT OBSIDIAN</span>
+        <h2 id="aboutTitle" class="about-title">
+          Built for players who live in the clutch.
+        </h2>
+        <p class="about-lead">
+          We're building a clean, distraction-free home for gamers — bringing your squads, competitive brackets, and cross-game identity together under one obsidian-dark roof. No cluttered feeds, no bloated launchers, just fast access to the games and teammates that matter.
+        </p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-card">
+          <div class="about-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3>One Player Identity</h3>
+          <p>
+            Link your gaming handle, track your seasonal rank, and carry a single verified profile across every lobby and custom event we host.
+          </p>
+        </article>
+
+        <article class="about-card">
+          <div class="about-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.5" />
+              <path d="M2.5 19c.7-3 2.8-4.7 5.5-4.7s4.8 1.7 5.5 4.7M14.5 15c2.4-.2 4.3 1.2 5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3>Squads &amp; Ladders</h3>
+          <p>
+            Find teammates who match your schedule and playstyle, queue into community tournaments, and climb transparent seasonal leaderboards.
+          </p>
+        </article>
+
+        <article class="about-card">
+          <div class="about-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4.5 13h6.5l-1 9L19.5 10.5H13l0-8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3>Dark-First &amp; Fast</h3>
+          <p>
+            Designed from day one around low eye strain, instant responsiveness, and zero bloat — whether you're prepping on desktop or checking in from mobile.
+          </p>
+        </article>
+      </div>
+
+      <div class="about-cta-bar">
+        <div class="about-cta-copy">
+          <h3>Ready to drop in?</h3>
+          <p>Create your free Player ID in under a minute and join Season 04.</p>
+        </div>
+        <button type="button" class="btn-primary btn-compact" id="aboutCreateBtn">
+          <span class="btn-label">Create Free Account</span>
+          <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10h11m-4.2-4.2L15.5 10l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Bottom Footer -->
+  <footer class="bottom-bar">
+    <div class="bottom-left">
+      <span>&copy; 2026 OBSIDIAN NETWORK</span>
+      <span class="bottom-sep" aria-hidden="true">&middot;</span>
+      <span class="mono-dim">BUILD v4.2.0-ECLIPSE</span>
+    </div>
+    <div class="bottom-links">
+      <a href="#top" class="bottom-link">Sign In</a>
+      <a href="#about" class="bottom-link">About</a>
+      <button type="button" class="bottom-link" data-modal="termsModal">Terms</button>
+      <button type="button" class="bottom-link" data-modal="privacyModal">Privacy</button>
+    </div>
+  </footer>
+
+  <!-- Modal: Terms -->
+  <div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="termsTitle">Terms of Service</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close terms">&times;</button>
+      </div>
+      <div class="modal-copy">
+        <p>OBSIDIAN is a competitive gaming community hub designed for fair play and respectful teamwork.</p>
+        <p>Keep your Gamer Tag respectful, avoid cheating or disruptive behavior, and keep your account credentials secure.</p>
+        <p class="modal-note">Accounts and saved highlights are powered by <strong>Firebase Authentication</strong> and <strong>Firebase Realtime Database</strong>.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary btn-compact" data-close-modal>Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Privacy -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="privacyTitle">Privacy Overview</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close privacy">&times;</button>
+      </div>
+      <div class="modal-copy">
+        <p>Your login credentials are managed securely by Google Firebase Authentication (passwords are never stored in plain text or in local storage).</p>
+        <p>Your Gamer Tag, short bio, and saved highlights sync to your account node in Firebase Realtime Database, with a lightweight local cache for fast loading.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary btn-compact" data-close-modal>Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="src/js/auth.js"></script>
+</body>
+</html>

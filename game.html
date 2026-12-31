@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OBSIDIAN — Neon Overdrive Arcade</title>
+  <meta name="description" content="Play Neon Overdrive, a dark neon HTML5 space shooter arcade mini-game connected to Firebase Realtime Database." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/css/game.css" />
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-glow bg-glow-violet"></div>
+    <div class="bg-glow bg-glow-cyan"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Sticky Dark Glassmorphic Navbar (matching home.html) -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="home.html" class="brand" aria-label="OBSIDIAN Hub">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gameShard" x1="18" y1="2" x2="18" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F5F6FA" />
+              <stop offset="48%" stop-color="#9B87F5" />
+              <stop offset="100%" stop-color="#221D3D" />
+            </linearGradient>
+          </defs>
+          <path d="M18 2.5L30.5 11.5L26 30.5L18 34L10 30.5L5.5 11.5L18 2.5Z" fill="#0B0B11" stroke="url(#gameShard)" stroke-width="1.4" />
+          <path d="M18 2.5L23.5 14L18 34L12.5 14L18 2.5Z" fill="url(#gameShard)" fill-opacity="0.3" />
+          <path d="M5.5 11.5L18 17.5L30.5 11.5" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1" />
+        </svg>
+        <span class="brand-name">OBSIDIAN</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="home.html" class="nav-link">Home</a>
+        <a href="home.html#explore" class="nav-link">Gameplay</a>
+        <a href="home.html#saved" class="nav-link">Saved</a>
+        <a href="game.html" class="nav-link active" aria-current="page">Arcade</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="user-pill">
+          <span class="user-avatar" id="navAvatar">P</span>
+          <span class="user-name" id="navUsername">Player</span>
+        </div>
+
+        <button type="button" class="logout-btn" id="logoutBtn" title="Logout">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 14.5v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h5.5a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M8.5 10h8.5m0 0-2.8-2.8M17 10l-2.8 2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="arcade-layout">
+    <!-- Left / Main Game Column -->
+    <section class="game-column" aria-label="Neon Overdrive Arcade">
+      <div class="game-header">
+        <div>
+          <span class="kicker">OBSIDIAN ARCADE &middot; HTML5 CANVAS</span>
+          <h1 class="game-title">Neon Overdrive</h1>
+        </div>
+
+        <div class="control-buttons">
+          <button type="button" class="btn-primary" id="startBtn">Start</button>
+          <button type="button" class="btn-secondary" id="pauseBtn" disabled>Pause</button>
+          <button type="button" class="btn-secondary" id="restartBtn">Restart</button>
+          <button type="button" class="btn-icon" id="soundBtn" aria-label="Toggle sound" aria-pressed="true" title="Toggle Sound">
+            <svg class="icon-on" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 7.5H6l4-3.2v11.4L6 12.5H3.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M13 7a4 4 0 0 1 0 6M15.4 4.8a7 7 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-off" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 7.5H6l4-3.2v11.4L6 12.5H3.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M13.2 7.2l4.2 5.6M17.4 7.2l-4.2 5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live HUD Bar -->
+      <div class="hud-bar" role="status" aria-live="polite">
+        <div class="hud-stat">
+          <span class="hud-label">Score</span>
+          <strong class="hud-value neon-cyan" id="scoreVal">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Best</span>
+          <strong class="hud-value neon-violet" id="bestVal">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Combo</span>
+          <strong class="hud-value neon-amber" id="comboVal">x1</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Wave</span>
+          <strong class="hud-value" id="waveVal">1</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Weapon</span>
+          <strong class="hud-value neon-weapon" id="weaponVal">LVL 2/7</strong>
+        </div>
+        <div class="hud-stat hud-shields">
+          <span class="hud-label" id="shieldLabel">Hull</span>
+          <div class="shield-pips" id="shieldPips" aria-label="3 hull points remaining">
+            <span class="pip active"></span>
+            <span class="pip active"></span>
+            <span class="pip active"></span>
+          </div>
+          <div class="energy-shield-track" id="energyShieldTrack" hidden>
+            <div class="energy-shield-fill" id="energyShieldFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Arena Shell -->
+      <div class="arena-shell">
+        <canvas id="gameCanvas" width="760" height="500" aria-label="Neon Overdrive space shooter game canvas"></canvas>
+
+        <!-- Start / Pause / Game Over Overlay -->
+        <div class="canvas-overlay" id="overlay">
+          <div class="overlay-card">
+            <span class="overlay-kicker" id="overlayKicker">READY TO LAUNCH</span>
+            <h2 class="overlay-title" id="overlayTitle">NEON OVERDRIVE</h2>
+            <p class="overlay-desc" id="overlayDesc">
+              Pilot your obsidian starfighter through neon waves. Dodge incoming raiders, destroy drones, and collect energy cores to multiply your score.
+            </p>
+
+            <div class="overlay-stats" id="overlayStats" hidden>
+              <div class="o-stat">
+                <span>Final Score</span>
+                <strong id="finalScoreVal">0</strong>
+              </div>
+              <div class="o-stat">
+                <span>High Score</span>
+                <strong id="finalBestVal">0</strong>
+              </div>
+              <div class="o-stat">
+                <span>Wave Reached</span>
+                <strong id="finalWaveVal">1</strong>
+              </div>
+            </div>
+
+            <div class="new-record-badge" id="newRecordBadge" hidden>NEW HIGH SCORE SAVED</div>
+
+            <button type="button" class="btn-primary btn-overlay" id="overlayActionBtn">
+              Start Mission
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Controls (Mobile / Tablet) -->
+      <div class="touch-controls" aria-label="Touch controls">
+        <div class="dpad">
+          <button type="button" class="touch-btn" data-dir="up" aria-label="Move Up">&uarr;</button>
+          <div class="dpad-mid">
+            <button type="button" class="touch-btn" data-dir="left" aria-label="Move Left">&larr;</button>
+            <button type="button" class="touch-btn" data-dir="down" aria-label="Move Down">&darr;</button>
+            <button type="button" class="touch-btn" data-dir="right" aria-label="Move Right">&rarr;</button>
+          </div>
+        </div>
+        <button type="button" class="touch-btn touch-fire" id="touchFireBtn" aria-label="Burst Fire">FIRE</button>
+      </div>
+
+      <!-- Compact Control Legend -->
+      <div class="controls-legend">
+        <span><kbd>WASD</kbd> / <kbd>&larr;&uarr;&darr;&rarr;</kbd> Move</span>
+        <span><kbd>Space</kbd> Pulse Fire (Auto-fire ON)</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>R</kbd> Restart</span>
+        <span class="touch-hint">Drag directly on canvas on touch devices</span>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Personal Record + Top Players Leaderboard -->
+    <aside class="side-column" aria-label="High Score and Leaderboard">
+      <div class="panel-card sync-card">
+        <div class="panel-head">
+          <h2>Personal Record</h2>
+          <span class="sync-badge" id="syncStatus">
+            <span class="sync-dot"></span>
+            <span id="syncText">Syncing...</span>
+          </span>
+        </div>
+
+        <div class="record-display">
+          <span class="record-number" id="sideBestVal">0</span>
+          <span class="record-sub" id="sideBestSub">Saved to users/{uid}/highScore</span>
+        </div>
+      </div>
+
+      <div class="panel-card leaderboard-card">
+        <div class="panel-head">
+          <h2>Top Players</h2>
+          <button type="button" class="refresh-btn" id="refreshBoardBtn" aria-label="Refresh leaderboard">Refresh</button>
+        </div>
+
+        <ol class="leaderboard-list" id="leaderboardList">
+          <li class="lb-empty">Loading leaderboard...</li>
+        </ol>
+
+        <p class="lb-note" id="lbNote"></p>
+      </div>
+
+      <div class="panel-card tips-card">
+        <h2>Pilot Intel</h2>
+        <ul class="tips-list">
+          <li><span class="dot cyan"></span><strong>Shard Drone</strong> — +100 pts</li>
+          <li><span class="dot pink"></span><strong>Striker</strong> — tracks you, +180 pts</li>
+          <li><span class="dot violet"></span><strong>Obsidian Block</strong> — 3 hits, +260 pts</li>
+          <li><span class="dot green"></span><strong>Green Orb</strong> — Weapon Up (2&rarr;7) or +100 pts</li>
+          <li><span class="dot blue"></span><strong>Blue Orb</strong> — Energy Shield (8s / 1 hit)</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="src/js/game.js"></script>
+</body>
+</html>
